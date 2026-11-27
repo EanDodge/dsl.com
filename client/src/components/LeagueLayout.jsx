@@ -21,17 +21,9 @@ export default function LeagueLayout({ children }) {
     <div className="flex flex-col md:flex-row min-h-screen">
       <Sidebar />
       <main
-        id="league-main"
-        ref={mainRef}
-        className="flex-1 overflow-y-auto md:ml-60 min-h-0"
-        style={{
-          height: 'calc(var(--vh, 1vh) * 100 - 5rem)',
-          touchAction: "pan-y",
-          overscrollBehavior: "contain",
-          WebkitOverflowScrolling: "touch",
-          paddingBottom: "calc(4rem + env(safe-area-inset-bottom))",
-        }}
-      >
+    id="league-main"
+    className="flex-1 overflow-y-auto md:ml-60"
+  >
         {children}
       </main>
       <BottomNav />

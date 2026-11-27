@@ -27,6 +27,8 @@ import Chat from "./pages/Chat"
 import PlayBoard from "./pages/PlayBoard"
 import NotFound from "./pages/NotFound"
 import LeagueLayout from "./components/LeagueLayout"
+import LeagueStats from "./pages/LeagueStats"
+import PlayerProfile from "./pages/PlayerProfile"
 
 export default function App() {
   const { currentUser } = useAuth();
@@ -130,6 +132,8 @@ export default function App() {
                 <Route path="settings" element={<LeagueSettings />} />
                 <Route path="chat" element={<Chat />} />
                 <Route path="games/:gameId/playboard" element={<PlayBoard />} />
+                <Route path="stats" element ={<LeagueStats />} />
+                <Route path="player/:playerId" element ={<PlayerProfile />} />
               </Routes>
             </LeagueLayout>
           </ProtectedRoute>

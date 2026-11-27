@@ -133,7 +133,7 @@ export default function CreateGame() {
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 text-gray-900" style={{ "--tw-ring-color": "#FF6B00" }}
                             />
                         </div>
-                        <div>
+                        {/* <div>
                             <label className="block text-sm font-medium text-gray-900 mb-2">Google Maps Embed Code</label>
                             <textarea
                                 name="embeddedMap"
@@ -144,7 +144,7 @@ export default function CreateGame() {
                                 rows="4"
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 text-gray-900 resize-none font-mono text-xs" style={{ "--tw-ring-color": "#FF6B00" }}
                             />
-                        </div>
+                        </div> */}
                     </div>
                 </div>
 

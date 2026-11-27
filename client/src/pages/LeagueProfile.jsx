@@ -1,4 +1,4 @@
-import { doc, getDoc, updateDoc } from "firebase/firestore"
+import { doc, getDoc, updateDoc, getDocs, collection } from "firebase/firestore"
 import { db } from "../firebase"
 import { useAuth } from "../context/AuthContext"
 import { useEffect, useState } from "react"
@@ -13,6 +13,7 @@ export default function LeagueProfile() {
     const [formData, setFormData] = useState({});
     const [saving, setSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState("");
+    const [playerStats, setPlayerStats] = useState({});
     useEffect(() => {
         const fetchProfile = async () => {
             const userSnap = await getDoc(doc(db, "leagues", leagueId, "players", currentUser.uid));
@@ -21,13 +22,42 @@ export default function LeagueProfile() {
                 setProfileData(userSnap.data());
                 setFormData(userSnap.data());
             }
-            else{
-                    nav("/not-found");
-                    return;
-                }
+            else {
+                nav("/not-found");
+                return;
+            }
         }
         fetchProfile();
     }, []);
+    useEffect(() => {
+        const fetchPlayerStats = async () => {
+            try {
+                const { getDocs, collection } = await import("firebase/firestore");
+                const gamesSnap = await getDocs(collection(db, "leagues", leagueId, "games"));
+
+                const stats = [];
+                gamesSnap.docs.forEach((gameDoc) => {
+                    const game = gameDoc.data();
+                    const playerStat = game.playerStats?.[currentUser.uid];
+                    if (playerStat) {
+                        stats.push({
+                            gameId: gameDoc.id,
+                            date: game.date,
+                            attendance: game.attendance?.[currentUser.uid] || "pending",
+                            ...playerStat
+                        });
+                    }
+                });
+
+                // Sort by date ascending
+                stats.sort((a, b) => new Date(a.date) - new Date(b.date));
+                setPlayerStats(stats);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+        if (currentUser) fetchPlayerStats();
+    }, [leagueId, currentUser]);
     const isDirty = JSON.stringify(formData) !== JSON.stringify(profileData);
 
     const handleChange = (e) => {
@@ -142,7 +172,77 @@ export default function LeagueProfile() {
                         </div>
                     </div>
                 </div>
+                {playerStats.length > 0 && (
+                    <div>
+                        <h3 className="text-sm font-medium text-gray-900 mb-3 pb-3 border-b border-gray-200">
+                            Game Stats
+                        </h3>
+                        <div className="overflow-x-auto rounded-lg border border-gray-200">
+                            <table className="w-full text-sm text-left">
+                                <thead className="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider">
+                                    <tr>
+                                        <th className="px-4 py-3 font-medium">Date</th>
+                                        <th className="px-4 py-3 font-medium text-center">Pass TD</th>
+                                        <th className="px-4 py-3 font-medium text-center">Rush TD</th>
+                                        <th className="px-4 py-3 font-medium text-center">Rec TD</th>
+                                        <th className="px-4 py-3 font-medium text-center">Def TD</th>
+                                        <th className="px-4 py-3 font-medium text-center">Def TO</th>
+                                        <th className="px-4 py-3 font-medium text-center">Off TO</th>
+                                        <th className="px-4 py-3 font-medium text-center">MVP</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                    {playerStats.map((stat, index) => {
+                                        // Format date from "YYYY-MM-DD" to "MM-DD-YYYY"
+                                        const [year, month, day] = stat.date.split("-");
+                                        const formattedDate = `${month}-${day}-${year}`;
+                                        return (
+                                            <tr key={stat.gameId}
+                                                className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                                                <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">
+                                                    {formattedDate}
+                                                </td>
+                                                <td className="px-4 py-3 text-center text-gray-700">{stat.passingTDs || 0}</td>
+                                                <td className="px-4 py-3 text-center text-gray-700">{stat.rushingTDs || 0}</td>
+                                                <td className="px-4 py-3 text-center text-gray-700">{stat.receivingTDs || 0}</td>
+                                                <td className="px-4 py-3 text-center text-gray-700">{stat.defensiveTDs || 0}</td>
+                                                <td className="px-4 py-3 text-center text-gray-700">{stat.defensiveTurnovers || 0}</td>
+                                                <td className="px-4 py-3 text-center text-gray-700">{stat.offensiveTurnovers || 0}</td>
+                                                <td className="px-4 py-3 text-center">
+                                                    {stat.mvp
+                                                        ? <span className="text-yellow-500 font-bold">★</span>
+                                                        : <span className="text-gray-300">—</span>}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                                {/* Totals row */}
+                                <tfoot className="bg-gray-100 font-semibold text-gray-900 border-t-2 border-gray-300">
+                                    <tr>
+                                        <td className="px-4 py-3">Total</td>
+                                        <td className="px-4 py-3 text-center">{playerStats.reduce((s, g) => s + (g.passingTDs || 0), 0)}</td>
+                                        <td className="px-4 py-3 text-center">{playerStats.reduce((s, g) => s + (g.rushingTDs || 0), 0)}</td>
+                                        <td className="px-4 py-3 text-center">{playerStats.reduce((s, g) => s + (g.receivingTDs || 0), 0)}</td>
+                                        <td className="px-4 py-3 text-center">{playerStats.reduce((s, g) => s + (g.defensiveTDs || 0), 0)}</td>
+                                        <td className="px-4 py-3 text-center">{playerStats.reduce((s, g) => s + (g.defensiveTurnovers || 0), 0)}</td>
+                                        <td className="px-4 py-3 text-center">{playerStats.reduce((s, g) => s + (g.offensiveTurnovers || 0), 0)}</td>
+                                        <td className="px-4 py-3 text-center">{playerStats.reduce((s, g) => s + (g.mvp ? 1 : 0), 0)} ★</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                )}
 
+                {playerStats.length === 0 && (
+                    <div>
+                        <h3 className="text-sm font-medium text-gray-900 mb-3 pb-3 border-b border-gray-200">
+                            Game Stats
+                        </h3>
+                        <p className="text-sm text-gray-500 italic">No stats recorded yet.</p>
+                    </div>
+                )}
                 {/* Status */}
                 <div>
                     <label className="block text-sm font-medium text-gray-900 mb-2">Status</label>

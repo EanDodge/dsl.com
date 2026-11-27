@@ -50,13 +50,9 @@ export default function Roster() {
       // ignore for now
     }
     try {
-      // remove from league member list
       await updateDoc(doc(db, 'leagues', leagueId), { memberUids: arrayRemove(playerId) });
-      // remove player's league doc
       await deleteDoc(doc(db, 'leagues', leagueId, 'players', playerId));
-      // remove league from user doc if exists
       await updateDoc(doc(db, 'users', playerId), { leagueIds: arrayRemove(leagueId) }).catch(() => {});
-      // update local list
       setPlayers(prev => prev.filter(p => p.id !== playerId));
     } catch (error) {
       console.error(error);
