@@ -1,8 +1,8 @@
-import { doc, getDoc, onSnapshot, collection } from "firebase/firestore"
+import { doc, getDoc, onSnapshot, collection, updateDoc } from "firebase/firestore"
 import { db } from "../firebase"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import PageCard from "../components/PageCard"
 import { deleteDoc } from "firebase/firestore"
 import ConfirmDialog from "../components/ConfirmDialog"
@@ -15,6 +15,7 @@ export default function LeagueDashboard() {
     const [inviteCodeCopied, setInviteCodeCopied] = useState(false);
     const [menuOpen, setMenuOpen] = useState(null);
     const [confirmDeleteGame, setConfirmDeleteGame] = useState({ open: false, gameId: null, gameName: "" });
+    const statusUpdatesInFlight = useRef(new Set());
     const nav = useNavigate();
 
     const handleEditGame = (gameId) => {
@@ -42,7 +43,44 @@ export default function LeagueDashboard() {
             }
         );
         return unsubscribe;
-    }, []);
+    }, [leagueId]);
+
+    useEffect(() => {
+        const now = Date.now();
+        let nextTransitionAt = Infinity;
+
+        games.forEach((game) => {
+            if (!game.date || !game.time || game.status?.toLowerCase() === "completed") return;
+
+            const startAt = new Date(`${game.date}T${game.time}`).getTime();
+            if (!Number.isFinite(startAt)) return;
+
+            const endAt = startAt + 4 * 60 * 60 * 1000;
+            const status = now >= endAt ? "Completed" : now >= startAt ? "Active" : null;
+
+            if (status && game.status !== status && !statusUpdatesInFlight.current.has(game.id)) {
+                statusUpdatesInFlight.current.add(game.id);
+                updateDoc(doc(db, "leagues", leagueId, "games", game.id), { status })
+                    .catch((error) => console.error(`Error updating status for game ${game.id}:`, error))
+                    .finally(() => statusUpdatesInFlight.current.delete(game.id));
+            }
+
+            if (now < startAt) {
+                nextTransitionAt = Math.min(nextTransitionAt, startAt);
+            } else if (now < endAt) {
+                nextTransitionAt = Math.min(nextTransitionAt, endAt);
+            }
+        });
+
+        if (nextTransitionAt === Infinity) return;
+
+        const timeout = setTimeout(
+            () => setGames((currentGames) => [...currentGames]),
+            Math.max(0, nextTransitionAt - Date.now())
+        );
+        return () => clearTimeout(timeout);
+    }, [games, leagueId]);
+
     useEffect(() => {
         const fetchLeague = async () => {
             const userSnap = await getDoc(doc(db, "leagues", leagueId));
@@ -114,11 +152,11 @@ export default function LeagueDashboard() {
                                                 <p className="text-sm text-gray-600">{game.time || 'TBD'} • {game.location?.name}</p>
                                             </div>
                                             <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                                                game.status === 'completed' ? 'bg-gray-100 text-gray-700' :
-                                                game.status === 'active' ? 'bg-green-100 text-green-700' :
+                                                game.status?.toLowerCase() === 'completed' ? 'bg-gray-100 text-gray-700' :
+                                                game.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700' :
                                                 'bg-orange-100 text-orange-700'
                                             }`}>
-                                                {game.status || 'upcoming'}
+                                                {game.status || 'Upcoming'}
                                             </span>
                                         </div>
                                         {game.attendance && (
