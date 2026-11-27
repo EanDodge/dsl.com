@@ -290,10 +290,10 @@ export default function LeagueStats() {
                     {/* Touchdowns */}
                     <LeaderboardCard
                         title="🏈 Total Touchdowns"
-                        players={topBy("passingTDs", 5).map(p => ({
+                        players={playerCumulativeStats.map(p => ({
                             ...p,
                             totalTDs: p.passingTDs + p.rushingTDs + p.receivingTDs + p.defensiveTDs
-                        })).sort((a, b) => b.totalTDs - a.totalTDs)}
+                        })).sort((a, b) => b.totalTDs - a.totalTDs).slice(0, 5)}
                         field="totalTDs"
                         leagueId={leagueId}
                         suffix="TD"
