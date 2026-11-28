@@ -42,8 +42,8 @@ export default function Sidebar() {
     { path: `/league/${leagueId}/chat`, label: "Chat", icon: "💬" },
     { path: `/league/${leagueId}/player/${currentUser.uid}`, label: "My Profile", icon: "👤" },
     { path: `/league/${leagueId}/roster`, label: "Roster", icon: "👥" },
-    { path: `/league/${leagueId}/stats`, label: "Stats", icon: "📊"}
-    
+    { path: `/league/${leagueId}/stats`, label: "Stats", icon: "📊" }
+
   ];
 
   if (isCommissioner) {
@@ -64,11 +64,10 @@ export default function Sidebar() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors ${
-                  isActive(item.path)
-                    ? "text-white border-l-4 border-[#FF6B00]"
-                    : "text-gray-700 hover:bg-gray-100"
-                }`}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors ${isActive(item.path)
+                  ? "text-white border-l-4 border-[#FF6B00]"
+                  : "text-gray-700 hover:bg-gray-100"
+                  }`}
                 style={isActive(item.path) ? { backgroundColor: "rgba(255, 107, 0, 0.1)" } : {}}
               >
                 <span className="text-lg">{item.icon}</span>
@@ -78,12 +77,19 @@ export default function Sidebar() {
           </nav>
 
           {userProfile && (
-            <div className="mt-6 pt-4 border-t border-gray-200 flex items-center gap-3">
-              <div className="flex-shrink-0 w-8 h-8 text-white rounded-full flex items-center justify-center text-sm font-bold" style={{ backgroundColor: "#FF6B00" }}>
-                {userProfile.displayName?.[0]?.toUpperCase() || "U"}
+            <Link
+              to={`/profile`}
+            //className="text-sm font-medium text-gray-900 hover:text-orange-600 transition-colors truncate"
+            >
+              <div className="mt-6 pt-4 border-t border-gray-200 flex items-center gap-3">
+
+                <div className="flex-shrink-0 w-8 h-8 text-white rounded-full flex items-center justify-center text-sm font-bold" style={{ backgroundColor: "#FF6B00" }}>
+                  {userProfile.displayName?.[0]?.toUpperCase() || "U"}
+                </div>
+                <span className="text-sm font-medium text-gray-700 truncate">{userProfile.displayName}</span>
               </div>
-              <span className="text-sm font-medium text-gray-700 truncate">{userProfile.displayName}</span>
-            </div>
+
+            </Link>
           )}
         </>
       )}
