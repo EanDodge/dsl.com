@@ -147,7 +147,7 @@ export default function LeagueDashboard() {
                                         <div className="flex items-start justify-between">
                                             <div className="flex-1">
                                                 <h3 className="font-semibold text-gray-900 mb-1">
-                                                    {new Date(game.date).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+                                                    {new Date(game.date).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })}
                                                 </h3>
                                                 <p className="text-sm text-gray-600">{game.time || 'TBD'} • {game.location?.name}</p>
                                             </div>
