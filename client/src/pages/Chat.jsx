@@ -55,29 +55,47 @@ export default function Chat() {
     }
 
     return (
-        <div className="flex flex-col safe-vh pt-safe">
+        <div className="flex flex-col" style={{ height: '100dvh' }}>
             {/* Messages area */}
             <div
-                className="flex-1 overflow-y-auto min-h-0 px-4 py-4 pb-28"
-                style={{ touchAction: 'pan-y', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', paddingBottom: 'calc(7rem + env(safe-area-inset-bottom))' }}
+                className="flex-1 overflow-y-auto px-4 py-4"
+                style={{
+                    minHeight: 0,
+                    touchAction: 'pan-y',
+                    WebkitOverflowScrolling: 'touch',
+                    overscrollBehavior: 'contain',
+                    paddingBottom: 'calc(7rem + env(safe-area-inset-bottom))'
+                }}
             >
                 <div className="max-w-4xl mx-auto space-y-4">
                     {messages.length === 0 ? (
-                        <p className="text-center text-gray-500 py-8">No messages yet. Start the conversation!</p>
+                        <p className="text-center text-gray-500 py-8">
+                            No messages yet. Start the conversation!
+                        </p>
                     ) : (
                         messages.map((message, index) => (
                             <div
                                 key={message.id}
                                 ref={index === messages.length - 1 ? bottomRef : undefined}
-                                className={`flex ${message.senderUid === currentUser?.uid ? 'justify-end' : 'justify-start'}`}
+                                className={`flex ${message.senderUid === currentUser?.uid
+                                    ? 'justify-end'
+                                    : 'justify-start'}`}
                             >
-                                <div className={`max-w-xs ${message.senderUid === currentUser?.uid ? 'bg-[#008E97] text-white' : 'bg-gray-100 text-gray-900'} rounded-lg px-4 py-2`}>
+                                <div className={`max-w-xs ${message.senderUid === currentUser?.uid
+                                    ? 'bg-[#008E97] text-white'
+                                    : 'bg-gray-100 text-gray-900'} rounded-lg px-4 py-2`}>
                                     {message.senderUid !== currentUser?.uid && (
-                                        <p className="text-xs font-semibold text-gray-600 mb-1">{message.senderName}</p>
+                                        <p className="text-xs font-semibold text-gray-600 mb-1">
+                                            {message.senderName}
+                                        </p>
                                     )}
                                     <p className="text-sm break-words">{message.text}</p>
-                                    <p className={`text-xs mt-1 ${message.senderUid === currentUser?.uid ? 'text-blue-100' : 'text-gray-500'}`}>
-                                        {message.timestamp?.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    <p className={`text-xs mt-1 ${message.senderUid === currentUser?.uid
+                                        ? 'text-blue-100'
+                                        : 'text-gray-500'}`}>
+                                        {message.timestamp?.toDate().toLocaleTimeString([], {
+                                            hour: '2-digit', minute: '2-digit'
+                                        })}
                                     </p>
                                 </div>
                             </div>
@@ -87,7 +105,10 @@ export default function Chat() {
             </div>
 
             {/* Input area */}
-            <div className="fixed md:bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3 max-w-full" style={{ bottom: 'calc(56px + env(safe-area-inset-bottom))' }}>
+            <div
+                className="flex-shrink-0 bg-white border-t border-gray-200 px-4 py-3"
+                style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+            >
                 <div className="max-w-4xl mx-auto flex gap-3">
                     <textarea
                         placeholder="Type a message..."
@@ -95,7 +116,8 @@ export default function Chat() {
                         onKeyDown={handleKeyDown}
                         onChange={(e) => setNewMessage(e.target.value)}
                         rows="1"
-                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 text-gray-900 resize-none" style={{ "--tw-ring-color": "#FF6B00" }}
+                        className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 text-gray-900 resize-none"
+                        style={{ "--tw-ring-color": "#FF6B00" }}
                     />
                     <button
                         onClick={handleSend}

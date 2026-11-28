@@ -62,6 +62,7 @@ export default function LeagueSettings() {
 
     // settings page only handles stat weights now; roster is its own page
     const handleChange = (e) => {
+        
         setStatWeights({ ...statWeights, [e.target.name]: parseFloat(e.target.value) })
     }
 
@@ -99,7 +100,6 @@ export default function LeagueSettings() {
             {activeTab === 'statWeights' && (
                 <form className="space-y-8">
                     <div>
-                        {/* removed the title here as requested; the button still shows the tab label */}
                         <div className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
@@ -213,9 +213,6 @@ export default function LeagueSettings() {
                     )}
                 </form>
             )}
-
-            {/* roster moved to its own page */}
-            {/* no roster dialog on settings page */}
         </div>
     )
 

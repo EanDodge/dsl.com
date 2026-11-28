@@ -34,9 +34,22 @@ export default function PlayerProfile() {
     const [player, setPlayer] = useState(null);
     const [gameStats, setGameStats] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [bio,setBio] = useState("");
 
     const isOwnProfile = currentUser?.uid === playerId;
 
+    useEffect(() =>{
+        const fetchProfile = async () =>{
+            const userSnap = await getDoc(doc(db, "users", playerId));
+            if(userSnap.exists()){
+                setBio(userSnap.data().bio);
+            }
+            else{
+                    return;
+                }
+        }
+        if (playerId) fetchProfile();
+    }, [playerId]);
     useEffect(() => {
         const fetchData = async () => {
             try {
@@ -89,7 +102,7 @@ export default function PlayerProfile() {
 
     if (loading) return (
         <div className="flex items-center justify-center h-64">
-            <p className="text-gray-500">Loading...</p>
+            <p className="text-gray-500">Loading Profile...</p>
         </div>
     );
 
@@ -98,7 +111,7 @@ export default function PlayerProfile() {
             <p className="text-gray-500">Player not found.</p>
             <Link to={`/league/${leagueId}/stats`}
                 className="text-orange-600 hover:underline text-sm mt-2 block">
-                ← Back to Stats
+                ← Go to Stats
             </Link>
         </div>
     );
@@ -197,7 +210,14 @@ export default function PlayerProfile() {
                     <p className="text-xs text-gray-400 mt-1 font-medium">OVR</p>
                 </div>
             </div>
-
+            
+            {/* ── Post Bio  ── */ }
+            {bio.length > 0 && (
+                <section>
+                    <h2 className="text-lg font-bold text-gray-900 mb-4">Bio</h2>
+                    <p>{bio}</p>
+                </section>
+            )}
             {/* ── Career Summary Cards ── */}
             {gameStats.length > 0 && (
                 <section>
