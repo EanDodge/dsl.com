@@ -77,6 +77,7 @@ export default function PlayerProfile() {
                     const s = game.playerStats?.[playerId];
                     stats.push({
                         gameId: gameDoc.id,
+                        status: game.status,
                         date: game.date,
                         location: game.location?.name || "—",
                         attended: true,
@@ -89,8 +90,8 @@ export default function PlayerProfile() {
                     });
                 });
 
-                stats.sort((a, b) => new Date(a.date) - new Date(b.date));
-                setGameStats(stats);
+                stats.sort((a, b) => new Date(a.date) - new Date(b.date));                
+                setGameStats(stats.filter((a) => a.status == "Completed"));
             } catch (err) {
                 console.error(err);
             } finally {
