@@ -113,7 +113,7 @@ export default function GamePage() {
         <div className="pt-20 pb-8 px-4 md:px-8 max-w-4xl">
             <div className="mb-8">
                 <h1 className="text-4xl font-bold text-gray-900 mb-2">
-                    {new Date(gameData.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+                    {new Date(gameData.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric',timeZone: 'UTC' })}
                 </h1>
                 <p className="text-gray-600">{gameData.time || 'TBD'} • {gameData.location?.name}</p>
             </div>
@@ -162,9 +162,9 @@ export default function GamePage() {
                 <div className="mb-4">
                     <p className="text-gray-700 font-medium">{gameData.location.name}</p>
                 </div>
-                <div className="w-full overflow-hidden rounded-lg" style={{ maxWidth: '100%' }}>
+                {/* <div className="w-full overflow-hidden rounded-lg" style={{ maxWidth: '100%' }}>
                     <GameMap embeddedMap={gameData.location.embeddedMap} />
-                </div>
+                </div> */}
             </div>
 
             {/* Position slots */}
@@ -183,17 +183,23 @@ export default function GamePage() {
             {/* Action buttons */}
             {isCommissioner && (
                 <div className="mb-8 flex gap-4 flex-col sm:flex-row">
-                    {!gameTeams?.length && (
+                    {(!gameTeams?.length && (
                         <button onClick={handleBuildTeams} className="btn-primary">
                             Build Teams
                         </button>
-                    )}
-                    {
+                    )) || (
                         gameTeams?.length && (
                         <button onClick={handleBuildTeams} className="btn-primary">
                             Re-Build Teams
                         </button>
+                        )
                     )}
+                    {/* {
+                        gameTeams?.length && (
+                        <button onClick={handleBuildTeams} className="btn-primary">
+                            Re-Build Teams
+                        </button>
+                    )} */}
                     <Link to={`roster`} className="btn-primary text-center">
                         Enter Stats
                     </Link>

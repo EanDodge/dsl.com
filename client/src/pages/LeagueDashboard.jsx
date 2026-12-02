@@ -39,7 +39,7 @@ export default function LeagueDashboard() {
         const unsubscribe = onSnapshot(
             collection(db, "leagues", leagueId, "games"),
             (snap) => {
-                setGames(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+                setGames(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || "")));
             }
         );
         return unsubscribe;
